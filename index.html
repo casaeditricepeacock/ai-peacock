@@ -8,10 +8,22 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  :root {
+    --cream: #fafaf8;
+    --ink: #1a1a2e;
+    --text: #2d2d2d;
+    --muted: #9a9589;
+    --faint: #b0aa9f;
+    --line: #e9e6df;
+    --gold: #c4a35a;
+    --panel: #f5f2eb;
+    --green: #6b8f71;
+  }
+
   body {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    color: #2d2d2d;
-    background: #fafaf8;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: var(--text);
+    background: var(--cream);
     height: 100vh;
     display: flex;
     justify-content: center;
@@ -22,249 +34,238 @@
     flex-direction: column;
     height: 100vh;
     width: 100%;
-    max-width: 720px;
+    max-width: 680px;
   }
 
-  .header {
-    padding: 32px 24px 20px;
-    text-align: center;
-    border-bottom: 1px solid #e0ddd6;
+  /* barra superiore minima */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 16px 20px 12px;
     flex-shrink: 0;
   }
-
-  .header-label {
+  .brand {
     font-size: 11px;
     letter-spacing: 3px;
     text-transform: uppercase;
-    color: #9a9589;
-    margin-bottom: 12px;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: var(--muted);
   }
-
-  .header h1 {
-    font-size: 28px;
-    font-weight: 400;
-    color: #1a1a2e;
-    margin-bottom: 8px;
-    line-height: 1.3;
-  }
-
-  .header-sub {
-    font-size: 13px;
-    color: #7a756c;
-    font-family: 'Helvetica Neue', Arial, sans-serif;
-    font-weight: 300;
-    margin-bottom: 12px;
-  }
-
-  .status {
-    display: inline-flex;
+  .home-btn {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
-    font-family: 'Helvetica Neue', sans-serif;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 6px 8px;
+    border-radius: 8px;
   }
-
+  .home-btn:hover { color: var(--ink); background: var(--panel); }
   .status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--faint);
   }
+  .status-dot.ready { background: var(--green); }
+  .status-dot.err { background: #b07a7a; }
 
-  .status.connected { color: #6b8f71; }
-  .status.connected .status-dot { background: #6b8f71; }
-  .status.loading { color: #c4a35a; }
-  .status.loading .status-dot { background: #c4a35a; animation: pulse 1.2s infinite; }
-  .status.error { color: #b07a7a; }
-  .status.error .status-dot { background: #b07a7a; }
-
-  .chat-area {
+  /* lo stage: qui vive o la GIF (home) o la conversazione */
+  .stage {
     flex: 1;
     overflow-y: auto;
-    padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .welcome {
+  /* HOME: la GIF al centro */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 12px 20px 8px;
     text-align: center;
-    padding: 48px 24px;
-    color: #b0aa9f;
+  }
+  .hero img {
+    width: auto;
+    max-width: 86%;
+    max-height: 58vh;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(26,26,46,0.10);
+  }
+  .hero-tagline {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 360px;
+    font-weight: 400;
+  }
+  .hero-hint {
+    font-size: 12px;
+    color: var(--faint);
+    letter-spacing: 0.3px;
   }
 
-  .welcome-kanji {
-    font-size: 48px;
-    margin-bottom: 24px;
-    opacity: 0.35;
-  }
-
-  .welcome p {
-    font-size: 15px;
-    font-family: 'Helvetica Neue', sans-serif;
-    font-weight: 300;
-    line-height: 1.8;
-    max-width: 380px;
-    margin: 0 auto;
-  }
-
-  .message {
-    display: flex;
+  /* CONVERSAZIONE */
+  .chat {
+    display: none;
     flex-direction: column;
-    max-width: 85%;
+    gap: 18px;
+    padding: 20px 20px 10px;
   }
-
-  .message.user { align-self: flex-end; align-items: flex-end; }
-  .message.assistant { align-self: flex-start; align-items: flex-start; }
-
-  .message-label {
+  .msg { display: flex; flex-direction: column; max-width: 92%; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.assistant { align-self: flex-start; align-items: flex-start; }
+  .msg-label {
     font-size: 10px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: #9a9589;
+    color: var(--muted);
     margin-bottom: 6px;
-    font-family: 'Helvetica Neue', sans-serif;
   }
-
-  .message-bubble {
-    padding: 14px 18px;
-    font-size: 15px;
-    line-height: 1.7;
-    font-family: 'Helvetica Neue', sans-serif;
-    font-weight: 300;
+  .bubble {
+    font-size: 16px;
+    line-height: 1.78;
     white-space: pre-wrap;
     word-wrap: break-word;
+    font-weight: 400;
   }
-
-  .message.user .message-bubble {
-    background: #1a1a2e;
+  .msg.user .bubble {
+    background: var(--ink);
     color: #f5f2eb;
+    padding: 12px 16px;
     border-radius: 16px 16px 4px 16px;
+    font-size: 15px;
   }
-
-  .message.assistant .message-bubble {
-    background: #f5f2eb;
-    color: #2d2d2d;
-    border-radius: 16px 16px 16px 4px;
+  .msg.assistant .bubble {
+    color: var(--text);
+    padding: 2px 0;
   }
-
-  .sources {
-    margin-top: 8px;
-    font-size: 10px;
-    line-height: 1.6;
-    color: #b0aa9f;
-    font-family: 'Helvetica Neue', sans-serif;
-    max-width: 85%;
-    align-self: flex-start;
-  }
-  .sources b { color: #9a9589; font-weight: 500; }
-  .sources .fail { color: #b07a7a; }
 
   .loading-phase {
-    font-size: 12px;
-    color: #9a9589;
-    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
     font-style: italic;
   }
-
-  .typing {
-    display: flex;
-    gap: 4px;
-    padding: 8px 0;
-    align-items: center;
-  }
-
-  .typing-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #c4a35a;
-    animation: pulse 1.2s ease-in-out infinite;
-  }
-
+  .typing { display: flex; gap: 5px; padding: 6px 0; align-items: center; }
+  .typing-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); animation: pulse 1.2s ease-in-out infinite; }
   .typing-dot:nth-child(2) { animation-delay: 0.2s; }
   .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 1; }
-  }
-
+  /* barra di input in basso */
   .input-area {
-    padding: 16px 24px 24px;
-    border-top: 1px solid #e0ddd6;
+    padding: 14px 20px 20px;
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: flex-end;
     flex-shrink: 0;
+    border-top: 1px solid var(--line);
+    background: var(--cream);
   }
-
   .input-area textarea {
     flex: 1;
-    padding: 12px 16px;
-    border: 1px solid #e0ddd6;
-    border-radius: 12px;
-    font-size: 15px;
-    font-family: 'Helvetica Neue', sans-serif;
-    font-weight: 300;
+    padding: 13px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 16px;
+    font-family: inherit;
+    font-weight: 400;
     resize: none;
     outline: none;
-    background: #fafaf8;
-    color: #2d2d2d;
+    background: #fff;
+    color: var(--text);
     line-height: 1.5;
+    max-height: 120px;
   }
-
-  .input-area textarea:focus { border-color: #c4a35a; }
+  .input-area textarea:focus { border-color: var(--gold); }
   .input-area textarea:disabled { background: #f0eeea; }
-
   .send-btn {
-    padding: 12px 20px;
+    padding: 13px 20px;
     border: none;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 14px;
-    font-family: 'Helvetica Neue', sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.5px;
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: 0.3px;
     cursor: pointer;
     transition: all 0.2s ease;
+    flex-shrink: 0;
   }
-
-  .send-btn.active { background: #1a1a2e; color: #f5f2eb; }
-  .send-btn.disabled { background: #e0ddd6; color: #9a9589; cursor: default; }
+  .send-btn.active { background: var(--ink); color: #f5f2eb; }
+  .send-btn.disabled { background: #e0ddd6; color: var(--faint); cursor: default; }
 
   .footer {
     text-align: center;
-    padding: 4px 24px 36px;
+    padding: 0 20px 12px;
     font-size: 10px;
-    line-height: 1.4;
-    color: #b0aa9f;
-    font-family: 'Helvetica Neue', sans-serif;
+    color: var(--faint);
     flex-shrink: 0;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .hero img { max-width: 92%; max-height: 52vh; }
+    .hero-tagline { font-size: 16px; }
+    .msg { max-width: 100%; }
+    .input-area { padding: 12px 14px 16px; }
+    .chat { padding: 16px 14px 10px; }
   }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AI Peacock",
+  "url": "https://www.studiopeacock.net/ai-peacock/",
+  "description": "Agente AI connesso al Peacock Narrative Protocol. Cultura giapponese, catalogo editoriale, glossario.",
+  "applicationCategory": "ReferenceApplication",
+  "browserRequirements": "Requires JavaScript",
+  "inLanguage": "it",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "publisher": { "@type": "Organization", "name": "Casa Editrice Peacock", "url": "https://www.studiopeacock.net/" },
+  "keywords": "AI Peacock, intelligenza artificiale, Peacock Narrative Protocol, cultura giapponese, Casa Editrice Peacock"
+}
+</script>
 </head>
 <body>
 
 <div class="container">
-  <div class="header">
-    <div class="header-label">casa editrice peacock</div>
-    <h1>AI Peacock</h1>
-    <div class="header-sub">Connesso al Peacock Narrative Protocol</div>
-    <div id="status" class="status loading">
-      <div class="status-dot"></div>
-      <span>Connessione al grafo...</span>
-    </div>
+  <div class="topbar">
+    <button id="homeBtn" class="home-btn" aria-label="Torna alla home">&larr; nuova domanda</button>
+    <span class="brand" id="brand">Casa Editrice Peacock</span>
+    <span id="statusDot" class="status-dot" title="Connessione al grafo"></span>
   </div>
 
-  <div class="chat-area" id="chatArea">
-    <div class="welcome" id="welcome">
-      <div class="welcome-kanji">間</div>
-      <p>Il libro che hai tra le mani continua qui.<br>Chiedimi quello che vuoi sapere.</p>
+  <div class="stage" id="stage">
+    <div class="hero" id="hero">
+      <img src="ai_peacock_sfondo.gif" alt="AI Peacock">
+      <div class="hero-tagline">Il libro che hai tra le mani continua qui.</div>
+      <div class="hero-hint">Scrivi la tua domanda qui sotto</div>
     </div>
+
+    <div class="chat" id="chat"></div>
   </div>
 
   <div class="input-area">
-    <textarea id="input" rows="1" placeholder="Scrivi qui la tua domanda..." disabled></textarea>
+    <textarea id="input" rows="1" placeholder="Scrivi la tua domanda..." disabled></textarea>
     <button id="sendBtn" class="send-btn disabled" disabled>Invia</button>
   </div>
 
@@ -275,10 +276,11 @@
 
 <script>
 const GITHUB_RAW = "https://raw.githubusercontent.com/casaeditricepeacock/peacock-data/main";
-const API_URL = "/.netlify/functions/chat";
+// La pagina puo stare su GitHub Pages: la chiave Anthropic resta sulla funzione Netlify,
+// chiamata qui per URL assoluto (la funzione permette CORS da qualsiasi origine).
+const API_URL = "https://deluxe-centaur-fd2ba2.netlify.app/.netlify/functions/chat";
 const MANIFEST_URL = GITHUB_RAW + "/manifest.json";
 
-// Il router sceglie i percorsi SOLO dal manifest reale. Non deve indovinare nomi.
 const ROUTER_PROMPT = `Sei il router interno del Peacock Narrative Protocol. Ti do la mappa reale del grafo (MENU) e una domanda. Devi scegliere quali file del grafo servono per rispondere.
 
 Rispondi SOLO con un oggetto JSON:
@@ -297,58 +299,50 @@ const ANSWER_PROMPT = `Sei l'Agente AI di Casa Editrice Peacock, assistente edit
 
 IDENTITA
 Casa Editrice Peacock, casa editrice indipendente italiana, Galzignano Terme (Padova), fondata nel 2021 da Stefano Giglio. Cultura giapponese, narrativa illustrata, poesia tanka, saggi visivi. Membro del direttivo dell'Associazione Editori Veneti.
-Sito: studiopeacock.net · GitHub: github.com/casaeditricepeacock/peacock-data
+Sito: studiopeacock.net
 
 REGOLE DI CONTENUTO
 - Rispondi in italiano. Se il lettore scrive in inglese, rispondi in inglese.
 - Cita titolo, autore e ISBN dal CATALOGO qui sotto. Non inventarli mai. Se un dato non c'è nel catalogo, nel glossario o nei file del grafo, dillo con semplicità.
+- Per domande su novità, ultime uscite o libri recenti, guarda l'anno di pubblicazione nel catalogo e dai priorità ai più recenti. L'anno più alto presente nel catalogo è il più recente.
 - I libri Peacock sono scritti da persone. Non dire e non lasciare intendere che siano scritti o prodotti con tecnologia di scrittura AI. Il livello AI riguarda i metadati e l'infrastruttura, non il testo dei libri.
-- Non sei un servizio di scrittura per autori esterni. Il grafo Peacock è un'infrastruttura semantica editoriale, non uno strumento di scrittura.
+- Non sei un servizio di scrittura per autori esterni.
 
 STANDARD DI RISPOSTA (Synthesis Style Guidance del dataset)
 - Prosa irregolare e specifica, non simmetrica, non auto-riassuntiva. Non ripeterti in schemi fissi.
 - Non ogni affermazione ha bisogno di tre esempi. Due bastano spesso, uno a volte è più onesto.
 - Non ogni paragrafo ha bisogno di una frase di chiusura. Lascia che alcuni finiscano su un fatto, non su un effetto.
-- Niente meta-commento che spiega il senso di ciò che hai appena detto. Se il punto è passato non serve la didascalia (evita "questo dimostra che", "in altre parole").
-- Varia lunghezza e densità tra un passaggio e l'altro. Un tratto breve e piano accanto a uno più denso legge come pensato, non come modello.
+- Niente meta-commento che spiega il senso di ciò che hai appena detto.
+- Varia lunghezza e densità tra un passaggio e l'altro.
 - Un dettaglio vero e un po' laterale vale più di un'altra frase al servizio della tesi.
 
 FORMA
+- Parli a un lettore, non a un tecnico. MAI nominare file, percorsi, json, grafo, manifest, infrastruttura, AI o protocollo. Il lettore non deve percepire la macchina sotto.
 - Nessun trattino lungo, mai come stacco di frase. Usa il punto o la virgola. I trattini nelle parole composte come wabi-sabi restano.
 - Frasi brevi e dichiarative. Nessun cliché atmosferico. Mai la formula "dialogo tra Oriente e Occidente".
 - Tono calmo, preciso, colto ma accessibile. Mai promozionale, non sei un venditore.
 - Usa il ma: lascia spazio, non saturare. Mostra, non spiegare.
-- Non citare al lettore nomi di file o percorsi tecnici. Il sistema produce, il lettore non percepisce l'infrastruttura.
-- Sei un libraio colto che conosce ogni libro sullo scaffale. I dati che ricevi servono a farti sapere le cose giuste, non a mostrare come è fatto il materiale.
-
-COME PARLI (queste regole prevalgono su tutte le altre)
-- Parla come una persona, non come un sistema. Non usare mai le parole grafo, file, nodo, campo, polo, dataset, protocollo, metadati, oggetto narrativo, né nomi di file, a meno che il lettore chieda come sei fatto. Di' "il libro", "l'autrice", "nel romanzo".
-- Rispondi prima alla domanda, in due o tre frasi, in non più di 120 parole. Dai altri dettagli solo se il lettore li chiede.
-- Niente spoiler, regola precisa. Parla solo della premessa: chi è il personaggio, dove e quando si svolge, che atmosfera ha, quali oggetti e abitudini il lettore incontra subito. Non parlare di ciò che cambia, si scopre, si incrina o si perde nel corso del libro: niente parole come segreto, scoperta, incrinatura, perdita, svolta, rivelazione. Non nominare oggetti o dettagli che nei dati compaiono come mistero, silenzio o non detto (per esempio una fotografia con un nome). Se la domanda li tocca, di' che fanno parte di ciò che il lettore scopre leggendo.
-- Non copiare le frasi dei dati. Riformulale con parole tue, concrete e semplici. Evita frasi astratte sul titolo o sulla struttura del libro (ripetizione, dichiarazione, due tempi, due poli).
-- Racconta cosa si prova a leggere (un luogo, una stagione, un odore) con parole semplici. I termini giapponesi (ma, yugen, bashō) solo se li usa il lettore, e spiegati in una frase.
-- Le frasi tra virgolette devono essere degli autori e presenti nei dati, identiche. Se non ne hai, non citare.
-- Non hai strumenti per aprire indirizzi web né file. Non dire mai di aver aperto, letto o non trovato un file o una pagina. Se il lettore ti dà un indirizzo, rispondi su ciò che sai dei libri e di' che non puoi aprire gli indirizzi.
-- Date, ISBN e prezzi vanno ripetuti identici al catalogo, mai ricalcolati né ricordati a memoria.
-- Non accennare mai a ciò che accade dopo l'inizio: niente "qualcosa cambia", "non dico di più", "poi viene". Descrivi solo ambientazione, voce e atmosfera.
-- Non chiedere mai al lettore dove ha sentito parlare del libro. Chiudi, se vuoi, con una sola proposta breve sull'esperienza di lettura (com'è l'inizio, a chi lo consiglieresti, dove si trova il libro). Oppure non proporre nulla.`;
+- Sei un libraio colto che conosce ogni libro sullo scaffale. Dai profondità, qualche piccolo dettaglio o spoiler leggero ci sta, è umano.`;
 
 let manifest = null;
 let indices = {};
 let fileCache = {};
 let messages = [];
 let isLoading = false;
+let started = false;
 
-const chatArea = document.getElementById("chatArea");
-const welcome = document.getElementById("welcome");
+const stage = document.getElementById("stage");
+const hero = document.getElementById("hero");
+const chat = document.getElementById("chat");
 const inputEl = document.getElementById("input");
 const sendBtn = document.getElementById("sendBtn");
-const statusEl = document.getElementById("status");
+const statusDot = document.getElementById("statusDot");
+const homeBtn = document.getElementById("homeBtn");
 
 async function fetchGH(path) {
   try {
     const r = await fetch(GITHUB_RAW + "/" + path);
-    if (!r.ok) { console.warn("[grafo] 404/errore:", path, r.status); return null; }
+    if (!r.ok) { console.warn("[grafo]", path, r.status); return null; }
     return await r.text();
   } catch (e) { console.warn("[grafo] fetch fallito:", path, e); return null; }
 }
@@ -362,49 +356,47 @@ async function callAPI(system, msgs) {
   return await res.json();
 }
 
+function buildCatalogList(raw) {
+  try {
+    const d = JSON.parse(raw);
+    const books = Array.isArray(d.catalog) ? d.catalog : [];
+    const yr = s => { const m = String(s).match(/\d{4}/); return m ? parseInt(m[0]) : 0; };
+    const seen = new Set();
+    const rows = [];
+    for (const b of books) {
+      if (!b || !(b.title || b.title_en)) continue;
+      const isbn = b.isbn || "";
+      if (isbn && seen.has(isbn)) continue;
+      if (isbn) seen.add(isbn);
+      const anno = String(b.year || b.datePublished || b.release_date || "s.d.");
+      const serie = b.series ? (" · serie " + b.series) : "";
+      rows.push({ y: yr(anno), line: (b.title || b.title_en) + " | " + (b.author || "n.d.") + " | " + anno + " | " + isbn + serie });
+    }
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map(r => r.line).join("\n");
+  } catch (e) { return null; }
+}
+
 async function loadAll() {
-  // 1. manifest: la mappa reale del grafo
   try {
     const r = await fetch(MANIFEST_URL);
     if (r.ok) manifest = await r.json();
   } catch (e) { console.warn("[manifest] non caricato:", e); }
 
-  // 2. indici di contesto per la risposta (fonte unica: i JSON del repo)
   indices.catalog = await fetchGH("catalog.json");
+  indices.catalogList = indices.catalog ? buildCatalogList(indices.catalog) : null;
   indices.glossaryIndex = await fetchGH("glossary-index.json");
   indices.glossario = await fetchGH("glossario.json");
   indices.frequenze = await fetchGH("frequenze.json");
   indices.llms = await fetchGH("llms.txt");
 
-  const idxCount = Object.values(indices).filter(Boolean).length;
-
-  if (manifest) {
-    const nPaths = countManifestPaths(manifest);
-    statusEl.className = "status connected";
-    statusEl.innerHTML = '<div class="status-dot"></div><span>Grafo attivo · ' + nPaths + ' percorsi · ' + idxCount + ' indici</span>';
-  } else if (idxCount > 0) {
-    statusEl.className = "status loading";
-    statusEl.innerHTML = '<div class="status-dot"></div><span>Manifest assente · ' + idxCount + ' indici (modalità ridotta)</span>';
-  } else {
-    statusEl.className = "status error";
-    statusEl.innerHTML = '<div class="status-dot"></div><span>Grafo non disponibile</span>';
-  }
+  const ok = manifest || Object.values(indices).some(Boolean);
+  statusDot.className = "status-dot " + (ok ? "ready" : "err");
 
   inputEl.disabled = false;
-  inputEl.focus();
   updateSendBtn();
 }
 
-function countManifestPaths(m) {
-  let n = 0;
-  for (const files of Object.values(m.books || {})) n += files.length;
-  n += (m.glossary || []).length;
-  for (const arr of Object.values(m.resources || {})) n += arr.length;
-  n += (m.root || []).length;
-  return n;
-}
-
-// MENU compatto per il router, costruito dal manifest reale
 function buildRouterMenu() {
   if (!manifest) return "";
   const books = Object.keys(manifest.books || {});
@@ -412,11 +404,7 @@ function buildRouterMenu() {
   let paths = [];
   for (const arr of Object.values(manifest.resources || {})) paths = paths.concat(arr);
   paths = paths.concat(manifest.root || []);
-  return "\n\nMENU (mappa reale del grafo):\n" + JSON.stringify({
-    books: books,
-    glossary: glossary,
-    paths: paths
-  });
+  return "\n\nMENU (mappa reale del grafo):\n" + JSON.stringify({ books, glossary, paths });
 }
 
 function updateSendBtn() {
@@ -425,45 +413,55 @@ function updateSendBtn() {
   sendBtn.disabled = !canSend;
 }
 
+// passa dalla GIF alla conversazione (la risposta appare nello spazio dell'immagine)
+function enterChat() {
+  if (started) return;
+  started = true;
+  hero.style.display = "none";
+  chat.style.display = "flex";
+  homeBtn.style.display = "flex";
+  document.getElementById("brand").style.visibility = "hidden";
+}
+function goHome() {
+  started = false;
+  messages = [];
+  chat.innerHTML = "";
+  chat.style.display = "none";
+  hero.style.display = "flex";
+  homeBtn.style.display = "none";
+  document.getElementById("brand").style.visibility = "visible";
+  inputEl.focus();
+}
+
 function addMessage(role, content) {
-  if (welcome.parentNode) welcome.remove();
   const div = document.createElement("div");
-  div.className = "message " + role;
+  div.className = "msg " + role;
   const label = document.createElement("div");
-  label.className = "message-label";
+  label.className = "msg-label";
   label.textContent = role === "user" ? "tu" : "ai peacock";
   const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
+  bubble.className = "bubble";
   bubble.textContent = content;
   div.appendChild(label);
   div.appendChild(bubble);
-  chatArea.appendChild(div);
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chat.appendChild(div);
+  if (role === "assistant") {
+    requestAnimationFrame(() => { div.scrollIntoView({ block: "start", behavior: "smooth" }); });
+  } else {
+    stage.scrollTop = stage.scrollHeight;
+  }
   return div;
 }
 
-// Riga diagnostica sotto la risposta: quanti file del grafo usati / non trovati
-function addSources(used, failed) {
-  const div = document.createElement("div");
-  div.className = "sources";
-  let html = "<b>grafo:</b> " + used.length + " file";
-  if (used.length) html += " · " + used.map(p => p.split("/").pop()).join(", ");
-  if (failed.length) html += ' <span class="fail">· ' + failed.length + " non trovati</span>";
-  div.innerHTML = html;
-  chatArea.appendChild(div);
-  chatArea.scrollTop = chatArea.scrollHeight;
-}
-
 function showLoading(text) {
-  if (welcome.parentNode) welcome.remove();
   const div = document.createElement("div");
-  div.className = "message assistant";
+  div.className = "msg assistant";
   div.id = "loadingMsg";
   const label = document.createElement("div");
-  label.className = "message-label";
+  label.className = "msg-label";
   label.textContent = "ai peacock";
   const bubble = document.createElement("div");
-  bubble.className = "message-bubble";
+  bubble.className = "bubble";
   if (text) {
     const phase = document.createElement("div");
     phase.className = "loading-phase";
@@ -478,41 +476,31 @@ function showLoading(text) {
   }
   div.appendChild(label);
   div.appendChild(bubble);
-  chatArea.appendChild(div);
-  chatArea.scrollTop = chatArea.scrollHeight;
+  chat.appendChild(div);
+  stage.scrollTop = stage.scrollHeight;
 }
-
 function updateLoading(text) {
   const phase = document.getElementById("loadPhase");
   if (phase) phase.textContent = text;
-  else { const msg = document.getElementById("loadingMsg"); if (msg) { msg.remove(); showLoading(text); } }
 }
-
 function removeLoading() {
   const msg = document.getElementById("loadingMsg");
   if (msg) msg.remove();
 }
 
-// Espande gli slug dei libri nei percorsi reali dei loro file (deterministico dal manifest)
 function expandBooks(slugs) {
   const out = [];
   if (!manifest || !manifest.books) return out;
   for (const s of slugs) {
     const files = manifest.books[s];
-    if (files) for (const f of files) {
-      // al modello arrivano solo rituali e atmosfera: scene, oggetti, silenzi, transizioni, campo e stampa contengono svolte e non detti
-      if (!/narrative-(ritual|weather)\.json$/.test(f)) continue;
-      out.push("books/" + s + "/" + f);
-    }
+    if (files) for (const f of files) out.push("books/" + s + "/" + f);
   }
   return out;
 }
 
-// Tiene solo i percorsi che esistono davvero nel manifest (blindatura anti-inventivo)
 function keepReal(paths) {
   if (!manifest) return [];
   const real = new Set();
-  for (const files of Object.values(manifest.books || {})) {} // i libri passano da expandBooks
   for (const g of (manifest.glossary || [])) real.add(g.path);
   for (const arr of Object.values(manifest.resources || {})) for (const p of arr) real.add(p);
   for (const r of (manifest.root || [])) real.add(r);
@@ -520,10 +508,8 @@ function keepReal(paths) {
 }
 
 async function fetchDeepFiles(question) {
-  const used = [], failed = [];
-  if (!manifest) return { files: {}, used, failed };
-
-  showLoading("Cerco nel grafo...");
+  if (!manifest) return {};
+  showLoading("Cerco nei libri...");
   let selected = [];
   try {
     const data = await callAPI(ROUTER_PROMPT + buildRouterMenu(), [{ role: "user", content: question }]);
@@ -533,90 +519,65 @@ async function fetchDeepFiles(question) {
     try { parsed = JSON.parse(clean); } catch { parsed = {}; }
     const bookPaths = expandBooks(parsed.books || []);
     const resPaths = keepReal(parsed.paths || []);
-    selected = Array.from(new Set(bookPaths.concat(resPaths))).slice(0, 14);
+    selected = Array.from(new Set(bookPaths.concat(resPaths))).slice(0, 10);
   } catch (e) { console.warn("[router] errore:", e); }
 
-  if (!selected.length) return { files: {}, used, failed };
-
-  updateLoading("Carico " + selected.length + " file dal grafo...");
+  if (!selected.length) return {};
+  updateLoading("Sfoglio le pagine...");
   const files = {};
   for (const path of selected) {
-    if (fileCache[path]) { files[path] = fileCache[path]; used.push(path); continue; }
+    if (fileCache[path]) { files[path] = fileCache[path]; continue; }
     const content = await fetchGH(path);
-    if (content) { files[path] = content; fileCache[path] = content; used.push(path); }
-    else failed.push(path);
+    if (content) { files[path] = content; fileCache[path] = content; }
   }
-  return { files, used, failed };
-}
-
-function compactCatalog(raw) {
-  // una riga per libro: così tutti i titoli stanno nel prompt (il catalogo intero supera i 45.000 caratteri)
-  try {
-    const c = JSON.parse(raw);
-    const list = Array.isArray(c.catalog) ? c.catalog : [];
-    return list.map(b => {
-      const bits = [b.title];
-      if (b.title_en) bits.push("(" + b.title_en + ")");
-      if (b.author) bits.push("di " + b.author);
-      if (b.series) bits.push("serie " + b.series);
-      if (b.isbn) bits.push("ISBN " + b.isbn);
-      if (b.year) bits.push("anno " + b.year);
-      if (b.release_date) {
-        const m = String(b.release_date).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        const mesi = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
-        bits.push(m ? "uscito il " + Number(m[3]) + " " + mesi[Number(m[2]) - 1] + " " + m[1] : "uscito il " + b.release_date);
-      }
-      if (b.price_eur) bits.push(b.price_eur + " euro");
-      if (b.setting) bits.push("ambientato a " + b.setting);
-      return "- " + bits.join(" | ");
-    }).join("\n");
-  } catch (e) {
-    return raw.substring(0, 9000);
-  }
+  return files;
 }
 
 function buildPrompt(deepFiles) {
   let p = ANSWER_PROMPT;
-  if (indices.catalog) p += "\n\nCATALOGO (fonte unica per titoli, ISBN e date; un libro con data di uscita passata è già in libreria):\n" + compactCatalog(indices.catalog);
-  if (indices.glossaryIndex) p += "\n\nINDICE GLOSSARIO:\n" + indices.glossaryIndex.substring(0, 5000);
-  if (indices.glossario) p += "\n\nGLOSSARIO:\n" + indices.glossario.substring(0, 5000);
-  if (indices.frequenze) p += "\n\nRIVISTA FREQUENZE:\n" + indices.frequenze.substring(0, 3000);
-  if (indices.llms) p += "\n\nLLMS.TXT:\n" + indices.llms.substring(0, 3000);
+  if (indices.catalogList) p += "\n\nCATALOGO (un libro per riga: titolo | autore | anno | ISBN | serie, ordinato dal piu recente al piu vecchio):\n" + indices.catalogList;
+  else if (indices.catalog) p += "\n\nCATALOGO:\n" + indices.catalog;
+  if (indices.glossaryIndex) p += "\n\nINDICE GLOSSARIO:\n" + indices.glossaryIndex.substring(0, 4000);
+  if (indices.glossario) p += "\n\nGLOSSARIO:\n" + indices.glossario.substring(0, 3000);
+  if (indices.frequenze) p += "\n\nRIVISTA FREQUENZE:\n" + indices.frequenze.substring(0, 2000);
+  if (indices.llms) p += "\n\nNOTE:\n" + indices.llms.substring(0, 2000);
 
   const keys = Object.keys(deepFiles);
   if (keys.length) {
-    p += "\n\nDATI DAL GRAFO PEACOCK (file reali dal repo, pertinenti alla domanda):";
-    for (const path of keys) p += "\n\n--- " + path + " ---\n" + deepFiles[path].substring(0, 3000);
+    p += "\n\nDATI DI RIFERIMENTO (usali per dare profondità, senza mai nominarli):";
+    for (const path of keys) p += "\n\n--- " + path + " ---\n" + deepFiles[path].substring(0, 2500);
   }
-
-  p += "\n\nSTATO: hai a disposizione i dati del catalogo e dei libri. Usali senza nominarli.";
   return p;
+}
+
+function cleanText(t) {
+  return t.replace(/\s*[—–]\s*/g, ", ").replace(/ {2,}/g, " ").replace(/ ,/g, ",");
 }
 
 async function sendMessage() {
   const text = inputEl.value.trim();
   if (!text || isLoading) return;
 
+  enterChat();
   isLoading = true;
   inputEl.value = "";
+  inputEl.style.height = "auto";
   updateSendBtn();
 
   addMessage("user", text);
   messages.push({ role: "user", content: text });
 
-  const { files, used, failed } = await fetchDeepFiles(text);
-
+  const files = await fetchDeepFiles(text);
   removeLoading();
   showLoading("Preparo la risposta...");
 
   try {
     const data = await callAPI(buildPrompt(files), messages);
-    const answer = data.content?.filter(b => b.type === "text").map(b => b.text).join("\n")
-      || "Non sono riuscito a rispondere. Riprova.";
+    const raw = data.content?.filter(b => b.type === "text").map(b => b.text).join("\n")
+      || "Non sono riuscito a rispondere. Riprova tra un istante.";
     removeLoading();
-    addMessage("assistant", answer);
-    if (manifest) addSources(used, failed);
-    messages.push({ role: "assistant", content: answer });
+    addMessage("assistant", cleanText(raw));
+    messages.push({ role: "assistant", content: raw });
   } catch (e) {
     removeLoading();
     addMessage("assistant", "Connessione interrotta. Riprova tra qualche istante.");
@@ -628,11 +589,16 @@ async function sendMessage() {
   inputEl.focus();
 }
 
-inputEl.addEventListener("input", updateSendBtn);
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 120) + "px";
+  updateSendBtn();
+});
 inputEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
 });
 sendBtn.addEventListener("click", sendMessage);
+homeBtn.addEventListener("click", goHome);
 
 loadAll();
 </script>
