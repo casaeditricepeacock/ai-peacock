@@ -181,6 +181,7 @@
   }
   .input-area textarea {
     flex: 1;
+    min-width: 0;
     padding: 13px 16px;
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -191,13 +192,15 @@
     outline: none;
     background: #fff;
     color: var(--text);
-    line-height: 1.5;
+    line-height: 1.4;
+    min-height: 48px;
     max-height: 120px;
+    overflow-y: auto;
   }
   .input-area textarea:focus { border-color: var(--gold); }
   .input-area textarea:disabled { background: #f0eeea; }
   .send-btn {
-    padding: 13px 20px;
+    padding: 13px 16px;
     border: none;
     border-radius: 14px;
     font-size: 14px;
@@ -265,7 +268,7 @@
   </div>
 
   <div class="input-area">
-    <textarea id="input" rows="1" placeholder="Scrivi la tua domanda..." disabled></textarea>
+    <textarea id="input" rows="1" placeholder="La tua domanda…" disabled></textarea>
     <button id="sendBtn" class="send-btn disabled" disabled>Invia</button>
   </div>
 
