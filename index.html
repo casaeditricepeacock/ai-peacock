@@ -253,7 +253,6 @@
 <div class="container">
   <div class="topbar">
     <button id="homeBtn" class="home-btn" aria-label="Torna alla home">&larr; nuova domanda</button>
-    <span class="brand" id="brand">Casa Editrice Peacock</span>
     <span id="statusDot" class="status-dot" title="Connessione al grafo"></span>
   </div>
 
@@ -261,7 +260,6 @@
     <div class="hero" id="hero">
       <img src="ai_peacock_sfondo.gif" alt="AI Peacock">
       <div class="hero-tagline">Il libro che hai tra le mani continua qui.</div>
-      <div class="hero-hint">Scrivi la tua domanda qui sotto</div>
     </div>
 
     <div class="chat" id="chat"></div>
@@ -272,9 +270,6 @@
     <button id="sendBtn" class="send-btn disabled" disabled>Invia</button>
   </div>
 
-  <div class="footer">
-    Casa Editrice Peacock · Galzignano Terme · studiopeacock.net
-  </div>
 </div>
 
 <script>
@@ -423,7 +418,6 @@ function enterChat() {
   hero.style.display = "none";
   chat.style.display = "flex";
   homeBtn.style.display = "flex";
-  document.getElementById("brand").style.visibility = "hidden";
 }
 function goHome() {
   started = false;
